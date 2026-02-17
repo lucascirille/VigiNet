@@ -83,7 +83,7 @@ export default function ProfileScreen({ navigation }) {
       <ScrollView contentContainerStyle={styles.container}>
         {userData &&
           Object.entries(userData)
-            .filter(([key]) => !["vecindarioid", "usuarioid", "calle1", "calle2", "pushtoken"].includes(key.toLowerCase()))
+            .filter(([key]) => !["vecindarioid", "usuarioid", "calle1", "calle2", "pushtoken", "qrcodigo"].includes(key.toLowerCase()))
             .map(([key, value], index) => (
               <View key={index} style={styles.infoContainer}>
                 <Text style={styles.infoLabel}>{formatLabel(key)}</Text>

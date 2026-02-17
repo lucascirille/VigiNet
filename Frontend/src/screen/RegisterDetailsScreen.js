@@ -20,7 +20,7 @@ import BASE_URL from '../config/apiConfig';
 
 export default function RegisterDetailsScreen({ navigation, route }) {
   const { width, height } = useWindowDimensions();
-  const { email } = route.params;
+  const { email, qrCode } = route.params;
 
 
   const [vecindarios, setVecindarios] = useState([]);
@@ -227,6 +227,7 @@ export default function RegisterDetailsScreen({ navigation, route }) {
       const usuario = {
         ...formData,
         email,
+        qrCodigo: qrCode,
         vecindarioId: parseInt(formData.vecindarioId, 10),
       };
 

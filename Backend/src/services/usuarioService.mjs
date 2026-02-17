@@ -25,18 +25,19 @@ export const createUsuario = async (data) => {
 
     registerSchema.parse(data);
 
-    const { nombre, email, apellido, contrasena, direccion, telefono, vecindarioId, depto, piso } = data;
-
-
+    const { nombre, email, apellido, contrasena, direccion, telefono, vecindarioId, depto, piso, qrCodigo } = data;
 
     const existingUser = await prisma.usuario.findUnique({ where: { email } });
     if (existingUser) {
         throw new Error('El email ya está en uso');
     }
 
+    const existingQr = await prisma.usuario.findUnique({ where: { qrCodigo } });
+    if (existingQr) {
+        throw new Error('El código QR ya está registrado en otra cuenta');
+    }
 
     const hashedPassword = await bcrypt.hash(contrasena, 10);
-
 
     return await prisma.usuario.create({
         data: {
@@ -47,9 +48,9 @@ export const createUsuario = async (data) => {
             direccion,
             telefono,
             vecindarioId: parseInt(vecindarioId),
-
             depto,
             piso,
+            qrCodigo
         },
     });
 };

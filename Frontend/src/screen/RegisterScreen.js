@@ -2,10 +2,11 @@ import React, { useState, useEffect } from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
 import axios from "axios";
 
-export default function RegisterScreen({ navigation }) {
+export default function RegisterScreen({ navigation, route }) {
   const [email, setEmail] = useState("");
   const [existingEmails, setExistingEmails] = useState([]);
   const [errorMessage, setErrorMessage] = useState("");
+  const { qrCode } = route.params || {};
 
 
   const handleRegister = () => {
@@ -25,7 +26,7 @@ export default function RegisterScreen({ navigation }) {
       return;
     }
 
-    navigation.navigate("RegisterDetails", { email });
+    navigation.navigate("RegisterDetails", { email, qrCode });
     setErrorMessage("");
   };
 

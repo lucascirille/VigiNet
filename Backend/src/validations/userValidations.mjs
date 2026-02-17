@@ -11,7 +11,8 @@ export const registerSchema = z.object({
 	vecindarioId: z.number().int().positive({ message: 'vecindarioId debe ser un número positivo' }),
 
 	piso: z.string().optional(),
-	depto: z.string().optional()
+	depto: z.string().optional(),
+	qrCodigo: z.string().min(1, { message: 'El código QR es obligatorio' })
 });
 
 // Schema para actualización (sin contraseña obligatoria)

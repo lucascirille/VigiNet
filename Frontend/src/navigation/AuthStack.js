@@ -4,6 +4,8 @@ import SplashScreen from "../screen/SplashScreen"; // Ensure this path is correc
 import LoginScreen from "../screen/LoginScreen"; // Your unified login screen
 import RegisterScreen from "../screen/RegisterScreen";
 import RegisterDetailsScreen from "../screen/RegisterDetailsScreen";
+import OnboardingScreen from "../screen/OnboardingScreen";
+import QRScannerScreen from "../screen/QRScannerScreen";
 import { THEME } from "../theme/theme";
 
 const Stack = createStackNavigator();
@@ -29,7 +31,16 @@ export default function AuthStack() {
         component={LoginScreen}
         options={{ title: "Iniciar Sesión" }}
       />
-
+      <Stack.Screen
+        name="Onboarding"
+        component={OnboardingScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="QRScanner"
+        component={QRScannerScreen}
+        options={{ title: "Escanear QR" }}
+      />
       <Stack.Screen
         name="Register"
         component={RegisterScreen}

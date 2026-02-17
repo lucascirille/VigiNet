@@ -62,8 +62,8 @@ export default function LoginScreen({ navigation }) {
   };
 
   const handleRegister = () => {
-    navigation.navigate("Register");
-    console.log("Estas en register");
+    navigation.navigate("Onboarding");
+    console.log("Starting onboarding flow");
   };
 
   return (

@@ -67,6 +67,7 @@ model Usuario {
   alarmas        Alarma[]
   ubicaciones    Ubicacion[]     // Relation to Ubicacion (renamed from Location)
   pushToken      String?         // Expo Push Token
+  qrCodigo       String          @unique // Unique QR Code for user registration
 }
 
 model Alarma {
