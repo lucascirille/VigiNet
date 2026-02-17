@@ -39,19 +39,41 @@ export const createUsuario = async (data) => {
 
     const hashedPassword = await bcrypt.hash(contrasena, 10);
 
-    return await prisma.usuario.create({
-        data: {
-            nombre,
-            apellido,
-            email,
-            contrasena: hashedPassword,
-            direccion,
-            telefono,
-            vecindarioId: parseInt(vecindarioId),
-            depto,
-            piso,
-            qrCodigo
-        },
+    // Use transaction to ensure user creation and code consumption happen atomically
+    return await prisma.$transaction(async (tx) => {
+        // Double check code validity within transaction
+        const invitation = await tx.invitationCode.findUnique({
+            where: { code: qrCodigo },
+        });
+
+        if (!invitation || invitation.isUsed) {
+            throw new Error('El código QR no es válido o ya fue utilizado.');
+        }
+
+        // Mark code as used
+        await tx.invitationCode.update({
+            where: { id: invitation.id },
+            data: {
+                isUsed: true,
+                usedAt: new Date()
+            },
+        });
+
+        // Create user
+        return await tx.usuario.create({
+            data: {
+                nombre,
+                apellido,
+                email,
+                contrasena: hashedPassword,
+                direccion,
+                telefono,
+                vecindarioId: parseInt(vecindarioId),
+                depto,
+                piso,
+                qrCodigo
+            },
+        });
     });
 };
 

@@ -128,3 +128,29 @@ export const unregisterPushToken = catchAsync(async (req, res) => {
     });
   }
 });
+
+export const validateInvitationCode = catchAsync(async (req, res) => {
+  try {
+    const { code } = req.body;
+
+    if (!code) {
+      return res.status(400).json({ message: "Code is required" });
+    }
+
+    const invitation = await authService.validateInvitationCode(code);
+
+    res.status(200).json({
+      message: "Code is valid",
+      invitation,
+    });
+  } catch (error) {
+    console.error("Validation error:", error);
+    if (error.message === 'Código inválido' || error.message === 'Código ya utilizado') {
+      return res.status(400).json({ message: error.message });
+    }
+    res.status(500).json({
+      message: "Error validating code",
+      error: error.message,
+    });
+  }
+});

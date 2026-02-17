@@ -90,3 +90,11 @@ model Ubicacion {
   alarmaId       Int
   alarma         Alarma    @relation(fields: [alarmaId], references: [alarmaId])
 }
+
+model InvitationCode {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique
+  isUsed    Boolean  @default(false)
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+}
