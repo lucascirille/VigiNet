@@ -94,3 +94,7 @@ VALUES
     (8, 'Ezpeleta', 1),
     (9, 'Ezpeleta Oeste', 1);
 ```
+
+## 🎨 Design Reference
+Esta es la maqueta que utilizamos como referencia para nuestro proyecto, pueden verlo aquí:
+[Ver la maqueta de Figma](https://www.figma.com/design/LlOOOIzJxwIaQaiF6L1tq7/Alarma-vecinal---TP-Final-Aplicaciones-M%C3%B3viles?node-id=0-1&t=XhdcCPBdjDQrf7cj-1)
