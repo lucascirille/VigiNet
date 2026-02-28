@@ -10,8 +10,8 @@ import {
   Platform,
   Alert,
 } from "react-native";
-import { SafeAreaView } from 'react-native-safe-area-context';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { SafeAreaView } from "react-native-safe-area-context";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   LineChart,
   BarChart,
@@ -22,7 +22,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
 import { getEstadisticasVecindario } from "../service/AlarmaService";
-import BASE_URL, { USER_API } from '../config/apiConfig';
+import BASE_URL, { USER_API } from "../config/apiConfig";
 
 const { width, height } = Dimensions.get("window");
 
@@ -71,7 +71,7 @@ export default function StatisticsScreen() {
   useFocusEffect(
     useCallback(() => {
       fetchEstadisticas();
-    }, [])
+    }, []),
   );
 
   const fetchEstadisticas = async () => {
@@ -79,8 +79,10 @@ export default function StatisticsScreen() {
       setError(null);
       setLoading(true);
 
-      const token = await AsyncStorage.getItem("userToken") || authData?.token;
-      const userId = await AsyncStorage.getItem("usuarioId") || authData?.userId;
+      const token =
+        (await AsyncStorage.getItem("userToken")) || authData?.token;
+      const userId =
+        (await AsyncStorage.getItem("usuarioId")) || authData?.userId;
 
       if (!token || !userId) {
         setError("No se encontró información de autenticación");
@@ -117,8 +119,18 @@ export default function StatisticsScreen() {
   const formatMes = (mesAnio) => {
     const [anio, mes] = mesAnio.split("-");
     const meses = [
-      "Ene", "Feb", "Mar", "Abr", "May", "Jun",
-      "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"
+      "Ene",
+      "Feb",
+      "Mar",
+      "Abr",
+      "May",
+      "Jun",
+      "Jul",
+      "Ago",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dic",
     ];
     return `${meses[parseInt(mes) - 1]} ${anio}`;
   };
@@ -208,10 +220,10 @@ export default function StatisticsScreen() {
     if (!estadisticas?.datosPorMes?.length) return null;
 
     const data = {
-      labels: estadisticas.datosPorMes.map(item => formatMes(item.mes)),
+      labels: estadisticas.datosPorMes.map((item) => formatMes(item.mes)),
       datasets: [
         {
-          data: estadisticas.datosPorMes.map(item => item.cantidad),
+          data: estadisticas.datosPorMes.map((item) => item.cantidad),
         },
       ],
     };
@@ -235,15 +247,30 @@ export default function StatisticsScreen() {
     if (!estadisticas?.datosPorUsuario?.length) return null;
 
     const data = {
-      labels: estadisticas.datosPorUsuario.map(item =>
-        item.usuario.length > 10 ? item.usuario.substring(0, 10) + "..." : item.usuario
-      ),
+      labels: estadisticas.datosPorUsuario.map((item) => {
+        // 1. Separamos el string por el espacio y tomamos la primera palabra
+        const primerNombre = item.usuario.split(" ")[0];
+
+        // 2. Capitalizamos la primera letra y dejamos el resto en minúscula
+        return (
+          primerNombre.charAt(0).toUpperCase() +
+          primerNombre.slice(1).toLowerCase()
+        );
+      }),
       datasets: [
         {
-          data: estadisticas.datosPorUsuario.map(item => item.cantidad),
+          data: estadisticas.datosPorUsuario.map((item) => item.cantidad),
         },
       ],
     };
+    // 1. Calculamos el máximo
+    const maxVal =
+      data.datasets[0].data.length > 0 ? Math.max(...data.datasets[0].data) : 5;
+
+    // 2. Decidimos cuántos segmentos mostrar
+    // Si es menor a 6, ponemos un segmento por cada unidad.
+    // Si es mayor, dejamos un número fijo (por ejemplo 5) para que no se sature.
+    const dynamicSegments = maxVal > 0 && maxVal <= 6 ? maxVal : 5;
 
     return (
       <View style={styles.chartContainer}>
@@ -251,10 +278,18 @@ export default function StatisticsScreen() {
         <BarChart
           data={data}
           width={width - 32}
-          height={220}
+          height={250}
           chartConfig={chartConfig}
+          fromZero={true}
+          segments={dynamicSegments} // <--- Dinámico
           style={styles.chart}
           verticalLabelRotation={45}
+          formatYLabel={(yValue) => {
+            // Solo mostramos el número si es un entero.
+            // Si la librería genera un decimal (ej. 3.5), devolvemos un string vacío.
+            const numericValue = parseFloat(yValue);
+            return numericValue % 1 === 0 ? numericValue.toString() : "";
+          }}
         />
       </View>
     );
@@ -265,7 +300,9 @@ export default function StatisticsScreen() {
       <Text style={styles.resumenTitle}>Resumen del Vecindario</Text>
       <View style={styles.resumenCards}>
         <View style={styles.resumenCard}>
-          <Text style={styles.resumenNumber}>{estadisticas?.totalAlarmas || 0}</Text>
+          <Text style={styles.resumenNumber}>
+            {estadisticas?.totalAlarmas || 0}
+          </Text>
           <Text style={styles.resumenLabel}>Total Alarmas</Text>
         </View>
         <View style={styles.resumenCard}>
@@ -316,7 +353,10 @@ export default function StatisticsScreen() {
     return (
       <View style={styles.errorContainer}>
         <Text style={styles.errorText}>{error}</Text>
-        <TouchableOpacity style={styles.retryButton} onPress={fetchEstadisticas}>
+        <TouchableOpacity
+          style={styles.retryButton}
+          onPress={fetchEstadisticas}
+        >
           <Text style={styles.retryButtonText}>Reintentar</Text>
         </TouchableOpacity>
       </View>
@@ -324,7 +364,10 @@ export default function StatisticsScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#f5f5f5" }} edges={['bottom', 'left', 'right']}>
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: "#f5f5f5" }}
+      edges={["bottom", "left", "right"]}
+    >
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <Text style={styles.title}>Estadísticas del Vecindario</Text>
 
@@ -547,4 +590,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: "#666",
   },
-}); 
+});
+
